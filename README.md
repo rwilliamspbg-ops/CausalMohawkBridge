@@ -154,10 +154,16 @@ claim than "load-bearing", and stated as such.
 
 ### Deliberately not formalized
 
-- The analytic **"uniform approximation on compact sets"** clause of Theorem
-  5.2. It needs a normed/compactness infrastructure this project does not
-  carry. The domain clause (`commonRefinement_*`) and the exact-preservation
-  clause (`Q_scaled`, `Q_word`) are formalized.
+- The literal topological **"uniform ε-approximation on compact subsets of
+  ℝ"** clause of Theorem 5.2, which needs a normed/compactness infrastructure
+  this project does not carry. What *is* formalized: the domain clause
+  (`commonRefinement_*`), the exact-preservation clause (`Q_scaled`, `Q_word`),
+  the word-level exact action for scaled-Lorentz words
+  (`Lorentz.scaledWordApply_Q`, scaling Q by `(denProd w)^2`), sublattice
+  preservation (`Lorentz.scaledWordApply_H`,
+  `commonRefinement_scaledWord_apply`), and the finite-lattice
+  uniform-approximation clause (`Lorentz.scaledWordApply_uniform_finite`: the
+  refined word acts exactly — zero error — on any finite set of points).
 - **Probability bounds are stated in cleared-integer form.** Core 4.14 has no
   `Rat`, so the tail comparison is e.g.
   `f * 2^(m+k) ≤ 2^m * 3^m` (equivalently `f / 2^m ≤ (3/4)^m · 2^(m-k)`) rather
