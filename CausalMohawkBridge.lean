@@ -6,6 +6,7 @@ import CausalMohawkBridge.KrumRefinement
 import CausalMohawkBridge.CausalOrder
 import CausalMohawkBridge.EpochRot
 import CausalMohawkBridge.Correspondence
+import CausalMohawkBridge.KrumVectors
 import CausalMohawkBridge.SelectionEquivalence
 import CausalMohawkBridge.NullCoordinates
 import CausalMohawkBridge.ParityQuotient
@@ -52,3 +53,9 @@ import CausalMohawkBridge.Chernoff
 #print axioms CausalMohawkBridge.ParityQuotient.q_parity_odd_counterexample
 #print axioms CausalMohawkBridge.ParityQuotient.reach_of_qReach_of_noWinding_unit
 #print axioms CausalMohawkBridge.Lorentz.sq_sub_eq_one_converse
+
+#print axioms CausalMohawkBridge.Lorentz.commonRefinement_iff
+#print axioms CausalMohawkBridge.Lorentz.arbitrarilyFine_iff
+#print axioms CausalMohawkBridge.ParityQuotient.window_hypothesis_load_bearing
+#print axioms CausalMohawkBridge.ParityQuotient.window_eq_zero
+#print axioms CausalMohawkBridge.KrumVectors.vectors

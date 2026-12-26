@@ -16,7 +16,12 @@ results in `README.md` are not over-read.
    unbounded version holds only for linear words
    (`Lorentz.commonRefinement_linear_arbitrary`).
 3. **`n ≥ 4`.** The Lean no-winding statements assume `2 ≤ n` (plus
-   `n % 2 = 0` where parity is used), not the preprint's `n ≥ 4`.
+   `n % 2 = 0` where parity is used), not the preprint's `n ≥ 4`. This
+   weakening is harmless: under `4·B < sp` the window is a single point
+   (`ParityQuotient.window_eq_zero`), so `n = 1` is vacuous rather than a
+   counterexample, and `0 < sp` is redundant (it is forced by the other
+   hypotheses). The remaining gap is the preprint's own convention, not the
+   bound.
 
 ## Infrastructure limits
 
@@ -32,10 +37,15 @@ results in `README.md` are not over-read.
 ## Empirical, not machine-checked
 
 6. **Go ↔ Lean correspondence.** Lean cannot invoke Go, so the cross-language
-   agreement is pinned by test vectors, not proved. The Go halves live in
+   agreement is not *proved*. It is guarded in both directions: the Lean side
+   is checked by `Correspondence.lean` (`#eval`) and by the drift gate
+   (`scripts/check_correspondence_vectors.py --check`, which regenerates
+   `correspondence_vectors.json` and diffs it), and all six shared keys agree
+   with upstream's generated `proofs/correspondence_vectors.json` (9 upstream
+   keys — RDP/Cap — are out of scope). The Go halves live in
    `Sovereign-Mohawk-Proto`: `internal/multikrum_lean_correspondence_test.go`
-   and `internal/chernoff_lean_correspondence_test.go`. This repository
-   re-evaluates the Lean side only.
+   and `internal/chernoff_lean_correspondence_test.go`; they pass, but that is
+   a test, not a proof of agreement.
 
 ## Provenance
 

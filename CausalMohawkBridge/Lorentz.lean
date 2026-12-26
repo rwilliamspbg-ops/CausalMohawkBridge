@@ -409,4 +409,60 @@ theorem commonRefinement_linear_arbitrary {w : List ScaledLorentz}
   · intro p q
     exact Q_scaled L p q
 
+/-! ## The maximal common refining modulus -/
+
+/-- **Common refinement criterion.** `M > 0` is a common refining domain for
+    `w` iff `M` divides every translation component. The linear part is never
+    an obstruction: it preserves every `H M` and scales `Q` by `N²`. Hence the
+    admissible moduli are exactly the common divisors of all `C`/`D` — for a
+    nonzero translation part they are bounded above (by the absolute values, and
+    a fortiori by their gcd), which is the content of `arbitrarilyFine_iff`. -/
+theorem commonRefinement_iff (w : List ScaledLorentz) (M : Int) (hM : 0 < M) :
+    CommonRefinement w M ↔ (∀ L ∈ w, M ∣ L.C ∧ M ∣ L.D) := by
+  constructor
+  · intro h L hL
+    exact (hMap_iff_dvd_cd (M := M) (L := L)).mp (h.2 L hL).1
+  · intro h
+    exact commonRefinement_of_dvd_cd (w := w) (M := M) hM h
+
+/-- A positive modulus larger than `x.natAbs` cannot divide the nonzero `x`. -/
+private theorem not_dvd_of_natAbs_gt {M : Int} {x : Int}
+    (hx : x ≠ 0) (hgt : M.natAbs > x.natAbs) : ¬ M ∣ x := by
+  intro hdvd
+  have hdvd' : M.natAbs ∣ x.natAbs := (Int.natAbs_dvd_natAbs (a := M) (b := x)).mpr hdvd
+  have hpos : 0 < x.natAbs := Int.natAbs_pos.mpr hx
+  exact Nat.not_le_of_gt hgt (Nat.le_of_dvd hpos hdvd')
+
+/-- **Arbitrarily fine common refinements exist exactly for linear words.**
+    If every positive modulus is a common refining domain, every translation
+    component is zero; conversely a linear word is a common refinement at every
+    modulus (`commonRefinement_linear_arbitrary`). This is the formal content of
+    NONCLAIMS #2: for a word with a nonzero translation part the admissible
+    moduli are bounded above by the absolute values of the translation
+    components (and a fortiori by their gcd). -/
+theorem arbitrarilyFine_iff (w : List ScaledLorentz) :
+    (∀ M : Int, 0 < M → CommonRefinement w M) ↔ (∀ L ∈ w, L.C = 0 ∧ L.D = 0) := by
+  constructor
+  · intro h L hL
+    by_cases hc : L.C = 0
+    · by_cases hd : L.D = 0
+      · exact ⟨hc, hd⟩
+      · exfalso
+        let M : Nat := L.C.natAbs + L.D.natAbs + 1
+        have hM : 0 < (M : Int) := by omega
+        have hnot : ¬ (M : Int) ∣ L.D :=
+          not_dvd_of_natAbs_gt hd (by dsimp [M]; omega)
+        exact hnot ((commonRefinement_iff w (M : Int) hM).mp (h (M : Int) hM) L hL).2
+    · exfalso
+      let M : Nat := L.C.natAbs + L.D.natAbs + 1
+      have hM : 0 < (M : Int) := by omega
+      have hnot : ¬ (M : Int) ∣ L.C :=
+        not_dvd_of_natAbs_gt hc (by dsimp [M]; omega)
+      exact hnot ((commonRefinement_iff w (M : Int) hM).mp (h (M : Int) hM) L hL).1
+  · intro h M hM
+    exact (commonRefinement_iff w M hM).mpr (fun L hL => by
+      obtain ⟨hc, hd⟩ := h L hL
+      rw [hc, hd]
+      exact ⟨Int.dvd_zero M, Int.dvd_zero M⟩)
+
 end CausalMohawkBridge.Lorentz

@@ -82,6 +82,21 @@ Each load-bearing hypothesis has a machine-checked refutation when dropped:
 | Hypothesis | Counterexample |
 | --- | --- |
 | `4·B < n·sp` in no-winding | `ParityQuotient.noWinding_hypothesis_load_bearing` |
+| `Window B sp e₂` in no-winding | `ParityQuotient.window_hypothesis_load_bearing` (`n=100, sp=1, B=3`, `e₂=(0,100)` outside the window) |
 | `n % 2 = 0` in `q_parity` | `ParityQuotient.q_parity_odd_counterexample` |
 | `1 ≤ z` in `tail_bound` | `Chernoff.tail_bound_z_lt_one` |
 | `b = 0` in `sq_sub_eq_one` | `Lorentz.sq_sub_eq_one_converse` |
+
+### Redundant or unfalsifiable hypotheses (not negative controls)
+
+These are *not* load-bearing, so there is no counterexample to build; recording
+them here prevents the negative-control table from being read as exhaustive.
+
+- `0 < sp` in no-winding: `sp = 0` forces `B = 0`, which violates
+  `4·B < n·sp`; the hypothesis set is then empty.
+- `2 ≤ n` in no-winding: under `4·B < sp` the window is a single point
+  (`ParityQuotient.window_eq_zero`), so `n = 1` is vacuous rather than a
+  counterexample. The weakening from the preprint's `n ≥ 4` is therefore
+  harmless.
+- `SelectionEquivalence.FloatOrderLaws`: an assumption, not a claim; refuting
+  it would not test the port. It is an explicit argument, not an axiom.
