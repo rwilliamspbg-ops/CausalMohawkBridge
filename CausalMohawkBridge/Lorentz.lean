@@ -465,4 +465,84 @@ theorem arbitrarilyFine_iff (w : List ScaledLorentz) :
       rw [hc, hd]
       exact ⟨Int.dvd_zero M, Int.dvd_zero M⟩)
 
+/-! ## The translation gcd -/
+
+/-- GCD of the translation components `C`, `D` of a single map. -/
+def componentGcd (L : ScaledLorentz) : Nat := Nat.gcd L.C.natAbs L.D.natAbs
+
+/-- GCD of every translation component in the word (`0` for the empty word). -/
+def translationGcd (w : List ScaledLorentz) : Nat :=
+  w.foldr (fun L acc => Nat.gcd (componentGcd L) acc) 0
+
+/-- The translation gcd divides each map's component gcd. -/
+theorem translationGcd_divide (w : List ScaledLorentz) (L : ScaledLorentz)
+    (h : L ∈ w) : translationGcd w ∣ componentGcd L := by
+  induction w with
+  | nil => cases h
+  | cons a w ih =>
+      simp only [translationGcd, List.mem_cons] at h
+      rcases h with rfl | h
+      · exact Nat.gcd_dvd_left _ _
+      · exact Nat.dvd_trans (Nat.gcd_dvd_right _ _) (ih h)
+
+/-- Any common divisor of the component gcds divides the translation gcd. -/
+theorem dvd_translationGcd (w : List ScaledLorentz) (d : Nat)
+    (h : ∀ L ∈ w, d ∣ componentGcd L) : d ∣ translationGcd w := by
+  induction w with
+  | nil => simpa [translationGcd] using (Nat.dvd_zero d)
+  | cons a w ih =>
+      simp only [translationGcd]
+      exact Nat.dvd_gcd (h a (by simp)) (ih (fun L hL => h L (by simp [hL])))
+
+/-- **GCD criterion.** `M > 0` is a common refining domain for `w` iff `M`
+    divides the gcd of all translation components `C`, `D`. The linear part
+    (`A`, `B`) is never an obstruction (`hMap_iff_dvd_cd`), so the admissible
+    moduli are exactly the divisors of `translationGcd w`. -/
+theorem commonRefinement_iff_gcd (w : List ScaledLorentz) (M : Int) (hM : 0 < M) :
+    CommonRefinement w M ↔ (M : Int).natAbs ∣ translationGcd w := by
+  rw [commonRefinement_iff w M hM]
+  constructor
+  · intro h
+    exact dvd_translationGcd w (M : Int).natAbs (fun L hL => by
+      obtain ⟨hC, hD⟩ := h L hL
+      exact Nat.dvd_gcd
+        ((Int.natAbs_dvd_natAbs (a := M) (b := L.C)).mpr hC)
+        ((Int.natAbs_dvd_natAbs (a := M) (b := L.D)).mpr hD))
+  · intro h
+    intro L hL
+    have hcomp : (M : Int).natAbs ∣ componentGcd L :=
+      Nat.dvd_trans h (translationGcd_divide w L hL)
+    exact ⟨(Int.natAbs_dvd_natAbs (a := M) (b := L.C)).mp
+             (Nat.dvd_trans hcomp (Nat.gcd_dvd_left _ _)),
+           (Int.natAbs_dvd_natAbs (a := M) (b := L.D)).mp
+             (Nat.dvd_trans hcomp (Nat.gcd_dvd_right _ _))⟩
+
+/-- If `d ∣ n`, `n ≠ 0`, and `n < d`, impossible. -/
+private theorem not_dvd_of_gt {d n : Nat} (hn : n ≠ 0) (h : n < d) : ¬ d ∣ n :=
+  fun hdvd => Nat.not_le_of_gt h (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)
+
+/-- **Arbitrarily fine ↔ zero translation gcd.** Every positive modulus is a
+    common refining domain iff the gcd of all translation components is `0`
+    (equivalently, the word is linear, by `arbitrarilyFine_iff`). -/
+theorem arbitrarilyFine_iff_gcd (w : List ScaledLorentz) :
+    (∀ M : Int, 0 < M → CommonRefinement w M) ↔ translationGcd w = 0 := by
+  constructor
+  · intro h
+    rcases Nat.eq_zero_or_pos (translationGcd w) with hzero | hpos
+    · exact hzero
+    · exfalso
+      let d : Nat := translationGcd w + 1
+      let M : Int := (d : Nat)
+      have hM : 0 < M := by simp [M]
+      have hMd : (M : Int).natAbs = d := by rfl
+      have hgt : translationGcd w < d := by dsimp [d]; omega
+      have hne : translationGcd w ≠ 0 := Nat.ne_of_gt hpos
+      have hnot : ¬ (M : Int).natAbs ∣ translationGcd w := by
+        rw [hMd]
+        exact not_dvd_of_gt hne hgt
+      exact hnot ((commonRefinement_iff_gcd w M hM).mp (h M hM))
+  · intro h M hM
+    rw [commonRefinement_iff_gcd w M hM, h]
+    exact Nat.dvd_zero _
+
 end CausalMohawkBridge.Lorentz
