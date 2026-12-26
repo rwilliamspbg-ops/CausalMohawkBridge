@@ -60,3 +60,4 @@ import CausalMohawkBridge.Chernoff
 #print axioms CausalMohawkBridge.ParityQuotient.window_eq_zero
 #print axioms CausalMohawkBridge.KrumVectors.vectors
 #print axioms CausalMohawkBridge.ParityQuotient.reach_of_qReach_of_noWinding_one
+#print axioms CausalMohawkBridge.Composition.cleared_iff_cross

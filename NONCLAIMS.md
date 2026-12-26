@@ -25,11 +25,14 @@ results in `README.md` are not over-read.
 
 ## Infrastructure limits
 
-4. **No `Rat`.** Core Lean 4.14 has no rational type, so probability bounds are
-   stated in cleared-integer form: `f · 2^(m+k) ≤ 2^m · 3^m`, equivalently
-   `f / 2^m ≤ (3/4)^m · 2^(m-k)`. `Composition.probRepairProb` is the
-   probability statement; `Composition.probRepair` is a raw *count* bound and
-   its `3^m` instance is exponentially large, not a probability.
+4. **No `Rat`.** Core Lean 4.14 has no rational type, so the rational
+   inequality itself is not stated. What is proved is the integer bridge
+   `Composition.cleared_iff_cross`: `f · 2^(m+k) ≤ 2^m · 3^m` is equivalent to
+   `f · 2^k ≤ 3^m`, the integer shadow of `f / 2^m ≤ (3/4)^m · 2^(m-k)`
+   (cross-multiply by the positive denominators, then cancel `2^m`).
+   `Composition.probRepairProb` is the probability statement in cleared form;
+   `Composition.probRepair` is a raw *count* bound and its `3^m` instance is
+   exponentially large, not a probability.
 5. **No `LinearOrder Float`.** `SelectionEquivalence.FloatOrderLaws` is an
    explicit structure argument (the eight IEEE-754 order laws for non-NaN
    doubles), not a derivation. See the scope note at that declaration.
