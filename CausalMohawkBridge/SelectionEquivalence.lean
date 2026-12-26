@@ -13,6 +13,7 @@ this project's Lean 4.14.0 toolchain. The single trust boundary is the
 `FloatOrderLaws` structure below (IEEE-754 comparison laws for non-NaN
 doubles, which Lean's opaque `Float` order does not provide); it is an
 explicit argument to each theorem that needs it, not a global `axiom`.
+The per-field use-site map is in `FLOAT_ORDER_LEDGER.md`.
 -/
 
 namespace CausalMohawkBridge.SelectionEquivalence
