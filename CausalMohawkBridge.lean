@@ -57,6 +57,8 @@ import CausalMohawkBridge.Chernoff
 
 #print axioms CausalMohawkBridge.Lorentz.commonRefinement_iff
 #print axioms CausalMohawkBridge.Lorentz.arbitrarilyFine_iff
+#print axioms CausalMohawkBridge.Lorentz.commonRefinement_iff_gcd
+#print axioms CausalMohawkBridge.Lorentz.arbitrarilyFine_iff_gcd
 #print axioms CausalMohawkBridge.ParityQuotient.window_hypothesis_load_bearing
 #print axioms CausalMohawkBridge.ParityQuotient.window_eq_zero
 #print axioms CausalMohawkBridge.KrumVectors.vectors

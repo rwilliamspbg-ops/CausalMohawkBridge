@@ -13,8 +13,11 @@ results in `README.md` are not over-read.
 2. **"Arbitrarily fine" affine refinement.** For a word with nonzero
    translation part, a common refining modulus must *divide* every translation
    component (`Lorentz.hMap_iff_dvd_cd`), so the modulus is bounded above. The
-   unbounded version holds only for linear words
-   (`Lorentz.commonRefinement_linear_arbitrary`).
+   precise form is the **GCD criterion** `Lorentz.commonRefinement_iff_gcd`:
+   `M > 0` is a common refining domain iff `M.natAbs` divides the gcd of all
+   translation components (`Lorentz.translationGcd`), and the unbounded version
+   is `Lorentz.arbitrarilyFine_iff_gcd` (every positive modulus works iff that
+   gcd is `0`, i.e. the word is linear by `arbitrarilyFine_iff`).
 3. **`n ≥ 4`.** The Lean no-winding statements assume `2 ≤ n` (plus
    `n % 2 = 0` where parity is used), not the preprint's `n ≥ 4`. This
    weakening is harmless: under `4·B < sp` the window is a single point
