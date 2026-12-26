@@ -252,4 +252,28 @@ theorem chernoff_probability_bound_nat {m k f : Nat}
 /- Numerical sanity check: `tail 3 5 · 2^8 = 16 · 256 = 4096 ≤ 2^5 · 3^5 = 7776`. -/
 #eval Chernoff.tail 3 5 * 2 ^ (5 + 3) ≤ 2 ^ 5 * 3 ^ 5
 
+/-- Cleared ↔ cross form: the integer bridge to the rational Chernoff bound.
+    For `f m k : Nat`,
+      `f * 2^(m+k) ≤ 2^m * 3^m  ↔  f * 2^k ≤ 3^m`.
+    The right-hand side is the integer shadow of the rational failure-probability
+    bound `f / 2^m ≤ 3^m / 2^(m+k) = (3/4)^m · 2^(m-k)`: cross-multiplying by
+    the positive denominators `2^m` and `2^(m+k)` yields the left-hand side, and
+    cancelling the common factor `2^m` yields the right-hand side. Core Lean 4.14
+    has no `Rat`, so the equivalence is stated on the cross-multiplied integer
+    side — exactly the rational statement under the positivity the denominators
+    provide. -/
+theorem cleared_iff_cross (f m k : Nat) :
+    f * 2 ^ (m + k) ≤ 2 ^ m * 3 ^ m ↔ f * 2 ^ k ≤ 3 ^ m := by
+  constructor
+  · intro h
+    have h' : f * (2 ^ m * 2 ^ k) ≤ 2 ^ m * 3 ^ m := by
+      simpa [Nat.pow_add] using h
+    have h'' : 2 ^ m * (f * 2 ^ k) ≤ 2 ^ m * 3 ^ m := by
+      simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using h'
+    exact Nat.le_of_mul_le_mul_left h''
+      (Nat.pow_pos (a := 2) (n := m) (by decide : (0 : Nat) < 2))
+  · intro h
+    have h' : (2 ^ k) * f ≤ 3 ^ m := by simpa [Nat.mul_comm] using h
+    exact chernoff_probability_bound_nat h'
+
 end CausalMohawkBridge.Composition
