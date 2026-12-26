@@ -35,7 +35,8 @@ results in `README.md` are not over-read.
    exponentially large, not a probability.
 5. **No `LinearOrder Float`.** `SelectionEquivalence.FloatOrderLaws` is an
    explicit structure argument (the eight IEEE-754 order laws for non-NaN
-   doubles), not a derivation. See the scope note at that declaration.
+   doubles), not a derivation. See the scope note at that declaration and the
+   per-field use-site map in `FLOAT_ORDER_LEDGER.md`.
 
 ## Empirical, not machine-checked
 
