@@ -33,7 +33,8 @@ states the counting result with an explicit length.
 | `KrumRefinement.lean` | Row-12 refinement lemmas; identifies `Mohawk.krumEnvelope` with upstream `bftImplSafe`. |
 | `CausalOrder.lean` | Reachability characterized as null-coordinate order with an even `u`-gap. |
 | `EpochRot.lean` | Explicit-length rotation relation `Rot`; causal distance equals rotation count. |
-| `Correspondence.lean` | Re-evaluates the six Go-pinned Multi-Krum test vectors on the Lean side to catch port drift. |
+| `Correspondence.lean` | Re-evaluates the nine Go-pinned Multi-Krum vectors on the Lean side to catch port drift. |
+| `CorrespondencePins.lean` | Drift-gate source of truth: 45 pins (9 Multi-Krum recomputed + 26 Chernoff + 10 Lorentz), rendered for the generator. |
 | `SelectionEquivalence.lean` | General-`m` Multi-Krum selection equals `multiKrumSelectImpl` at `m = 1`; `FloatOrderLaws` trust boundary. |
 | `NullCoordinates.lean` | `r = (t+j)/2`, `l = (t-j)/2`; Theorem 3.1(i): on the parity sector, reachability is coordinatewise order. |
 | `ParityQuotient.lean` | Spatial quotient `j mod n`; even-`n` parity preservation and the no-winding lift condition. |
@@ -64,17 +65,18 @@ lake env lean CausalMohawkBridge.lean
 `audit`, `lint` (the vacuous-claim scan in `scripts/lint_vacuous_claims.py`,
 which has no exemption mechanism), and the correspondence drift gate
 (`scripts/check_correspondence_vectors.py --check`: regenerate
-`correspondence_vectors.json` from `KrumVectors.lean` and diff, plus a strict
-`--prefix multiKrum. --strict` sync against the vendored upstream fixture, so
-a spec change that moves a selection fails CI).
+`correspondence_vectors.json` from `CorrespondencePins.pins` and diff, plus
+strict, prefix-scoped syncs against the vendored upstream fixtures —
+`upstream/correspondence_vectors.json` for the nine `multiKrum.*` keys and
+`upstream/chernoff_lorentz_vectors.json` for the 36 Chernoff/Lorentz keys — so
+a spec change that moves any value fails CI).
 
-No `sorry` or global `axiom` appears in the sources. The nine correspondence
-vectors are checked twice — the runtime `#eval` in `Correspondence.lean` and
-the drift gate — and all nine `multiKrum.*` keys agree with upstream's
-generated `proofs/correspondence_vectors.json` under a strict,
-prefix-scoped gate against the vendored fixture
-(`upstream/correspondence_vectors.json`); the only upstream keys not covered
-here are `composeRDP`/`gaussianStepRDP`, which are out of scope.
+No `sorry` or global `axiom` appears in the sources. The 45 pins (9 Multi-Krum
+recomputed + 26 Chernoff + 10 Lorentz) are regenerated from Lean and diffed;
+the nine Multi-Krum also have runtime `#eval` checks in `Correspondence.lean`.
+All 45 agree with the transcribed upstream expectations under the strict gates;
+the only upstream keys not covered here are `composeRDP`/`gaussianStepRDP`,
+which are out of scope.
 
 ## Provenance and non-claims
 
@@ -160,11 +162,13 @@ claim than "load-bearing", and stated as such.
   `Rat`, so the tail comparison is e.g.
   `f * 2^(m+k) ≤ 2^m * 3^m` (equivalently `f / 2^m ≤ (3/4)^m · 2^(m-k)`) rather
   than a rational inequality.
-- **Go ↔ Lean correspondence scope.** Only the deterministic Multi-Krum
-  material plus the Chernoff/Lorentz test. The Go halves live upstream in
-  `internal/multikrum_lean_correspondence_test.go` and
+- **Go ↔ Lean correspondence scope.** The drift gate covers 45 pins: the nine
+  Multi-Krum vectors and 36 Chernoff/Lorentz cases transcribed from upstream's
+  `internal/chernoff_lean_correspondence_test.go`. The Go halves live upstream
+  in `internal/multikrum_lean_correspondence_test.go` and
   `internal/chernoff_lean_correspondence_test.go`; this repository re-evaluates
-  the Lean side only.
+  the Lean side only, and the upstream expectations are vendored under
+  `upstream/` (transcribed from the Go test's hardcoded values).
 - `SelectionEquivalence.FloatOrderLaws` (IEEE-754 comparison laws for non-NaN
   doubles) is an **explicit structure argument, not an axiom** — the single
   trust boundary of that module, visible at each use site.
