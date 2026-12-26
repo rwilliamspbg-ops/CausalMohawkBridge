@@ -1,4 +1,7 @@
 {
+  "multiKrum.cap_n5_f1_m5": "0 1 2 3",
+  "multiKrum.cap_n7_f1_m9": "2 3 4 1 5 0",
+  "multiKrum.cap_tie_n6_f1_m6": "0 1 2 3 4",
   "multiKrum.n3_f0_m1_tie_break": "0",
   "multiKrum.n4_f0_m1_all_honest": "3",
   "multiKrum.n5_f1_m1_honest_cluster": "0",

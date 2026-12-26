@@ -41,7 +41,7 @@ states the counting result with an explicit length.
 | `Lorentz.lean` | Integer affine Lorentz words on refining sublattices; Theorem 5.2 domain and exact-preservation clauses. |
 | `Composition.lean` | Abstract local-to-global composition vocabulary, instantiated on the deterministic systems; Chernoff normalisation. |
 | `Chernoff.lean` | Self-contained binomial identity and exponential tail bound in integer form. |
-| `KrumVectors.lean` | The six pinned correspondence vectors (inputs + expected indices) shared by the runtime checks and the drift-gate generator. |
+| `KrumVectors.lean` | The nine pinned correspondence vectors (six uncapped, three capped with `k = n-2f`, `m` capped at `n-f`) shared by the runtime checks and the drift-gate generator. |
 
 `CausalMohawkBridge.lean` (root) imports all of the above and carries the
 `#print axioms` audit lines.
@@ -64,14 +64,17 @@ lake env lean CausalMohawkBridge.lean
 `audit`, `lint` (the vacuous-claim scan in `scripts/lint_vacuous_claims.py`,
 which has no exemption mechanism), and the correspondence drift gate
 (`scripts/check_correspondence_vectors.py --check`: regenerate
-`correspondence_vectors.json` from `KrumVectors.lean` and diff, so a spec
-change that moves a selection fails CI).
+`correspondence_vectors.json` from `KrumVectors.lean` and diff, plus a strict
+`--prefix multiKrum. --strict` sync against the vendored upstream fixture, so
+a spec change that moves a selection fails CI).
 
-No `sorry` or global `axiom` appears in the sources. The six correspondence
+No `sorry` or global `axiom` appears in the sources. The nine correspondence
 vectors are checked twice — the runtime `#eval` in `Correspondence.lean` and
-the drift gate — and the gate's output agrees on all six shared keys with
-upstream's generated `proofs/correspondence_vectors.json` (9 upstream keys
-for RDP/Cap material are out of scope here).
+the drift gate — and all nine `multiKrum.*` keys agree with upstream's
+generated `proofs/correspondence_vectors.json` under a strict,
+prefix-scoped gate against the vendored fixture
+(`upstream/correspondence_vectors.json`); the only upstream keys not covered
+here are `composeRDP`/`gaussianStepRDP`, which are out of scope.
 
 ## Provenance and non-claims
 
