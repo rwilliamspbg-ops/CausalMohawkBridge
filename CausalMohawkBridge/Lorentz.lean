@@ -545,4 +545,59 @@ theorem arbitrarilyFine_iff_gcd (w : List ScaledLorentz) :
     rw [commonRefinement_iff_gcd w M hM, h]
     exact Nat.dvd_zero _
 
+/-! ## Word-level exact action for scaled Lorentz maps -/
+
+/-- Composition of a scaled-Lorentz word, applied to a point. -/
+def scaledWordApply (w : List ScaledLorentz) (p : Int × Int) : Int × Int :=
+  match w with
+  | [] => p
+  | L :: rest => L.apply (scaledWordApply rest p)
+
+/-- `(a*b)^2 = a^2*b^2` (core has no `ring`/`mul_pow`). -/
+private theorem mul_sq (a b : Int) : (a * b)^2 = a^2 * b^2 := by
+  rw [sq, sq, sq]
+  simp [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+
+/-- A word preserves the refined sublattice `H M` when every step does. -/
+theorem scaledWordApply_H {w : List ScaledLorentz} {M : Int}
+    (h : ∀ L ∈ w, ∀ p, H M p → H M (L.apply p)) (p : Int × Int) (hp : H M p) :
+    H M (scaledWordApply w p) := by
+  induction w generalizing p with
+  | nil => simpa [scaledWordApply] using hp
+  | cons L rest ih =>
+      simp only [scaledWordApply]
+      exact h L (by simp) (scaledWordApply rest p)
+        ((ih (fun L' hL' => h L' (by simp [hL']))) p hp)
+
+/-- A scaled-Lorentz word scales the Minkowski form by the square of the
+    denominator product: exact, zero-error action. -/
+theorem scaledWordApply_Q (w : List ScaledLorentz) (p q : Int × Int) :
+    Q (psub (scaledWordApply w p) (scaledWordApply w q))
+      = (denProd w)^2 * Q (psub p q) := by
+  induction w with
+  | nil => simp [scaledWordApply, denProd]
+  | cons L rest ih =>
+      simp only [scaledWordApply]
+      rw [Q_scaled]
+      rw [ih]
+      have hden : denProd (L :: rest) = L.N * denProd rest := by simp [denProd]
+      rw [hden, mul_sq]
+      simp [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+
+/-- **Finite uniform-approximation clause.** On any finite set `S` of lattice
+    points, the refined word acts exactly (Q scaled by the explicit
+    `(denProd w)^2` factor), i.e. uniform approximation with zero error. -/
+theorem scaledWordApply_uniform_finite (w : List ScaledLorentz)
+    (S : List (Int × Int)) :
+    ∀ p ∈ S, ∀ q ∈ S,
+      Q (psub (scaledWordApply w p) (scaledWordApply w q))
+        = (denProd w)^2 * Q (psub p q) :=
+  fun p _ q _ => scaledWordApply_Q w p q
+
+/-- Under a common refinement `M`, the word stays in `H M`. -/
+theorem commonRefinement_scaledWord_apply (w : List ScaledLorentz) {M : Int}
+    (h : CommonRefinement w M) (p : Int × Int) (hp : H M p) :
+    H M (scaledWordApply w p) :=
+  scaledWordApply_H (fun L hL => (h.2 L hL).1) p hp
+
 end CausalMohawkBridge.Lorentz

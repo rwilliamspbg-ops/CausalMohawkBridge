@@ -5,11 +5,19 @@ results in `README.md` are not over-read.
 
 ## Open mathematics
 
-1. **Theorem 5.2, analytic clause.** The preprint's "uniform approximation on
-   compact sets" statement is not formalized. It needs a normed-space and
-   compactness infrastructure that this Mathlib-free toolchain does not carry.
-   What is proved: the domain clause (`Lorentz.commonRefinement_*`) and exact
-   preservation on the refined lattice (`Lorentz.Q_scaled`, `Q_word`).
+1. **Theorem 5.2, analytic clause.** The preprint's literal "uniform
+   approximation on compact sets" statement (uniform ε-approximation on compact
+   subsets of ℝ) is not formalized: it needs a normed-space and compactness
+   infrastructure that this Mathlib-free toolchain does not carry. What is
+   proved: the domain clause (`Lorentz.commonRefinement_*`), exact preservation
+   on the refined lattice (`Lorentz.Q_scaled`, `Q_word`), the word-level exact
+   action for scaled-Lorentz words (`Lorentz.scaledWordApply_Q`, scaling Q by
+   the explicit `(denProd w)^2` factor), sublattice preservation
+   (`Lorentz.scaledWordApply_H`, `commonRefinement_scaledWord_apply`), and the
+   finite-lattice uniform-approximation clause — the refined word acts exactly
+   (zero error) on any finite set of points
+   (`Lorentz.scaledWordApply_uniform_finite`). The only remaining gap is the
+   topological ε-uniform version on arbitrary compact subsets of ℝ.
 2. **"Arbitrarily fine" affine refinement.** For a word with nonzero
    translation part, a common refining modulus must *divide* every translation
    component (`Lorentz.hMap_iff_dvd_cd`), so the modulus is bounded above. The
