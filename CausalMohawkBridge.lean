@@ -7,6 +7,7 @@ import CausalMohawkBridge.CausalOrder
 import CausalMohawkBridge.EpochRot
 import CausalMohawkBridge.Correspondence
 import CausalMohawkBridge.KrumVectors
+import CausalMohawkBridge.CorrespondencePins
 import CausalMohawkBridge.SelectionEquivalence
 import CausalMohawkBridge.NullCoordinates
 import CausalMohawkBridge.ParityQuotient

@@ -42,17 +42,18 @@ results in `README.md` are not over-read.
 
 6. **Go ↔ Lean correspondence.** Lean cannot invoke Go, so the cross-language
    agreement is not *proved*. It is guarded in both directions: the Lean side
-   is checked by `Correspondence.lean` (`#eval`) and by the drift gate
-   (`scripts/check_correspondence_vectors.py --check`, which regenerates
-   `correspondence_vectors.json` and diffs it), and all nine `multiKrum.*`
-   keys (six uncapped, three capped with `k = n-2f`, `m` capped at `n-f`)
-   agree with upstream's generated file under a strict, prefix-scoped gate
-   against the vendored fixture `upstream/correspondence_vectors.json`.
+   is checked by `Correspondence.lean` (`#eval`, Multi-Krum) and by the drift
+   gate (`scripts/check_correspondence_vectors.py --check`, which regenerates
+   `correspondence_vectors.json` from `CorrespondencePins.pins` and diffs it).
+   All 45 pins — 9 `multiKrum.*` (six uncapped, three capped with
+   `k = n-2f`, `m` capped at `n-f`) and 36 Chernoff/Lorentz cases transcribed
+   from upstream's `internal/chernoff_lean_correspondence_test.go` — agree with
+   the vendored fixtures `upstream/correspondence_vectors.json` and
+   `upstream/chernoff_lorentz_vectors.json` under strict, prefix-scoped gates.
    The only upstream keys not covered here are `composeRDP`/
    `gaussianStepRDP`, which are out of scope. The Go halves live in
-   `Sovereign-Mohawk-Proto`: `internal/multikrum_lean_correspondence_test.go`
-   and `internal/chernoff_lean_correspondence_test.go`; they pass, but that is
-   a test, not a proof of agreement.
+   `Sovereign-Mohawk-Proto`; they pass, but that is a test, not a proof of
+   agreement.
 
 ## Provenance
 

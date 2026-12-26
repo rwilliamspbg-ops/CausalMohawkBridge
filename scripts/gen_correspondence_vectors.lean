@@ -1,10 +1,10 @@
-import CausalMohawkBridge.KrumVectors
+import CausalMohawkBridge.CorrespondencePins
 
-open CausalMohawkBridge.KrumVectors
+open CausalMohawkBridge.CorrespondencePins
 
-/-- Drift-gate generator: emits `key<TAB>space-separated indices` for every
-    pinned vector. Consumed by `scripts/check_correspondence_vectors.py`. -/
+/-- Drift-gate generator: emits `key<TAB>value` for every pin (nine Multi-Krum
+    vectors recomputed from the spec, plus the Chernoff and Lorentz cases
+    transcribed from upstream's Go test). Consumed by
+    `scripts/check_correspondence_vectors.py`. -/
 def main : IO Unit := do
-  for v in vectors do
-    let idxs := v.expected.foldl (fun a b => if a.isEmpty then toString b else a ++ " " ++ toString b) ""
-    IO.println s!"{v.key}\t{idxs}"
+  for (k, v) in pins do IO.println s!"{k}\t{v}"

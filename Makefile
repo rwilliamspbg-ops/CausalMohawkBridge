@@ -22,6 +22,7 @@ lint:
 vectors:
 	python3 scripts/check_correspondence_vectors.py --check
 	python3 scripts/check_correspondence_vectors.py --compare-upstream upstream/correspondence_vectors.json --prefix multiKrum. --strict
+	python3 scripts/check_correspondence_vectors.py --compare-upstream upstream/chernoff_lorentz_vectors.json --prefix chernoff. --prefix lorentz. --strict
 
 ci: build audit lint vectors
 
