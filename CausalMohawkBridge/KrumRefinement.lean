@@ -34,9 +34,6 @@ theorem go_neighbors_no_clamp (n f : Nat) (h : n > 2 * f + 2) :
   have hv := go_neighbors_valid n f h
   exact Nat.min_eq_left (by omega)
 
-/-- The Lean spec function is deterministic (same inputs, same output). -/
-theorem multiKrumSelectImpl_deterministic (nodes : List Node) (k : Nat) :
-    multiKrumSelectImpl nodes k = multiKrumSelectImpl nodes k := rfl
 
 /-- `multiKrumSelectSafe` delegates to `multiKrumSelectImpl` exactly when Go's
     `n > 2f + 2` precondition holds. -/

@@ -8,10 +8,13 @@ A Mathlib-free Lean 4.14.0 formalization bridging two sources:
 - the **Sovereign-Mohawk-Proto epoch model** — Multi-Krum selection, epoch
   rotation, and the Byzantine safety envelope `n > 2f + 2`.
 
-The bridge claim is that causal reachability on the lifted lattice induces a
-chain of epoch rotations whose length is exactly the causal distance, and that
-the pair (parity sector, Krum envelope) is an invariant of the combined
-causal/epoch step.
+What is actually proved: every lattice generator step is exactly one epoch
+rotation, so a causal path of length `Δt` induces a rotation chain of length
+exactly `Δt` — a counting statement about this encoding, not a structural
+equivalence between the causal lattice and the epoch model — and the pair
+(parity sector, Krum envelope) is preserved by a causal step followed by a
+rotation (`Bridge.bridge_parity`, `PreprintBridge.PEvent_step`). `EpochRot.reach_to_rot`
+states the counting result with an explicit length.
 
 ## Toolchain
 
@@ -38,6 +41,7 @@ causal/epoch step.
 | `Lorentz.lean` | Integer affine Lorentz words on refining sublattices; Theorem 5.2 domain and exact-preservation clauses. |
 | `Composition.lean` | Abstract local-to-global composition vocabulary, instantiated on the deterministic systems; Chernoff normalisation. |
 | `Chernoff.lean` | Self-contained binomial identity and exponential tail bound in integer form. |
+| `KrumVectors.lean` | The six pinned correspondence vectors (inputs + expected indices) shared by the runtime checks and the drift-gate generator. |
 
 `CausalMohawkBridge.lean` (root) imports all of the above and carries the
 `#print axioms` audit lines.
@@ -57,9 +61,17 @@ lake env lean CausalMohawkBridge.lean
 ```
 
 `make ci` runs the same gate as `.github/workflows/build.yml`: `build`,
-`audit`, and `lint` (the vacuous-claim scan in `scripts/lint_vacuous_claims.py`).
+`audit`, `lint` (the vacuous-claim scan in `scripts/lint_vacuous_claims.py`,
+which has no exemption mechanism), and the correspondence drift gate
+(`scripts/check_correspondence_vectors.py --check`: regenerate
+`correspondence_vectors.json` from `KrumVectors.lean` and diff, so a spec
+change that moves a selection fails CI).
 
-No `sorry` or global `axiom` appears in the sources.
+No `sorry` or global `axiom` appears in the sources. The six correspondence
+vectors are checked twice — the runtime `#eval` in `Correspondence.lean` and
+the drift gate — and the gate's output agrees on all six shared keys with
+upstream's generated `proofs/correspondence_vectors.json` (9 upstream keys
+for RDP/Cap material are out of scope here).
 
 ## Provenance and non-claims
 
@@ -90,8 +102,10 @@ No `sorry` or global `axiom` appears in the sources.
 - **Epoch bridge.** `Bridge.reach_to_epochs`, `EpochRot.Rot.epoch_eq`,
   `EpochRot.reach_to_rot`, `PreprintBridge.epoch_count_eq_rl`,
   `PreprintBridge.epoch_count_quotient` (rotation count = sum of null-coordinate
-  increments), `PreprintBridge.theorem31` (composite: parity descent ∧ no-winding
-  lift ∧ epoch count, for even `n` and spacing `sp`).
+  increments), `PreprintBridge.theorem31` (composite: parity preservation along
+  the lift `OnParity e₁ → OnParity e₂` ∧ quotient-to-lift ∧ epoch count, for
+  even `n` and spacing `sp`; the parity conjunct is an implication along the
+  lift, not a quotient descent).
 - **Multi-Krum.** `KrumRefinement.go_neighbors_valid`, `go_neighbors_no_clamp`,
   `multiKrumSelectSafe_none_outside_envelope`, `krumEnvelope_iff_bftImplSafe`,
   `bft_impl_refines_spec`, and
@@ -115,6 +129,23 @@ No `sorry` or global `axiom` appears in the sources.
   `causalSys_preserves`, `epochSys_preserves`, `lorentzQSys_preserves`,
   `scaledLorentzQSys_preserves` (non-degenerate rational Lorentz instance,
   via `qPreservesScaled`), `nullQSys_preserves`, `probRepair_of_le`.
+
+### Negative-control coverage
+
+Only the hypotheses in this table have a machine-checked refutation when
+dropped. The rest are redundant or not independently falsifiable — a weaker
+claim than "load-bearing", and stated as such.
+
+| Hypothesis | Status | Counterexample / note |
+| --- | --- | --- |
+| `4·B < n·sp` in no-winding | load-bearing | `ParityQuotient.noWinding_hypothesis_load_bearing` |
+| `Window B sp e₂` in no-winding | load-bearing | `ParityQuotient.window_hypothesis_load_bearing` (`n=100, sp=1, B=3`; `e₂=(0,100)` outside the window) |
+| `n % 2 = 0` in `q_parity` | load-bearing | `ParityQuotient.q_parity_odd_counterexample` |
+| `1 ≤ z` in `tail_bound` | load-bearing | `Chernoff.tail_bound_z_lt_one` |
+| `b = 0` in `sq_sub_eq_one` | load-bearing | `Lorentz.sq_sub_eq_one_converse` |
+| `0 < sp` in no-winding | **redundant** | `sp = 0` forces `B = 0`, which violates `4·B < n·sp`; the hypothesis set is then empty, so no counterexample exists |
+| `2 ≤ n` in no-winding | **redundant** | under `4·B < sp` the window is a single point (`ParityQuotient.window_eq_zero`), so `n = 1` is vacuous rather than a counterexample; the `n = 1` lift holds trivially |
+| `FloatOrderLaws` | assumption | no negative control: refuting an assumption is not testing it. It is an explicit argument, not an axiom |
 
 ### Deliberately not formalized
 

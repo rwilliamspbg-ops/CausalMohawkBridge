@@ -16,7 +16,12 @@ test: build
 lint:
 	python3 scripts/lint_vacuous_claims.py
 
-ci: build audit lint
+# Regenerate the Multi-Krum correspondence vectors from Lean and diff against
+# the committed JSON (fails if a spec change moves a selection).
+vectors:
+	python3 scripts/check_correspondence_vectors.py --check
+
+ci: build audit lint vectors
 
 clean:
 	lake clean

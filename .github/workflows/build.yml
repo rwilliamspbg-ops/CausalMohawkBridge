@@ -51,3 +51,22 @@ jobs:
       - name: Vacuous-claim lint
         shell: bash
         run: python3 scripts/lint_vacuous_claims.py
+
+      # The lint must have no exemption mechanism: a green lint means zero
+      # findings, not zero findings outside an allow-list.
+      - name: Lint allowlist absent
+        shell: bash
+        run: |
+          if grep -rn "KNOWN_TRIVIAL" scripts/; then
+            echo "::error::lint exemption mechanism present"
+            exit 1
+          fi
+          echo "No lint allow-list."
+
+      # Correspondence drift gate: regenerate the vectors from Lean and diff
+      # against the committed JSON, so a spec change that moves a selection
+      # fails CI instead of drifting silently.
+      - name: Correspondence drift gate
+        shell: bash
+        run: |
+          python3 scripts/check_correspondence_vectors.py --check

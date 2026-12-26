@@ -34,8 +34,10 @@ Robustness notes
   class (c): the CI "Placeholder scan" step already greps for those.
 * In class (b) the two sides are compared after whitespace normalisation, so
   ``f x = f x`` (and also ``a = a``) is reported; a genuine equation such as
-  ``a^2 = a*a`` is not.  Names in ``KNOWN_TRIVIAL`` are suppressed: they are
-  deliberate determinism anchors, not vacuous claims.
+  ``a^2 = a*a`` is not.  There is no exemption mechanism: every reflexive
+  equality or `True` conclusion is reported, so a green lint means zero
+  findings, not zero findings outside an allow-list. A genuinely vacuous
+  declaration must be deleted or restated.
 """
 
 from __future__ import annotations
@@ -88,7 +90,6 @@ WHERE_RE = re.compile(r"where\b")
 # Class-(b) findings for these names are suppressed; any other finding
 # (type `True`, `sorry`/`admit`, or a reflexive conclusion elsewhere) is still
 # reported.
-KNOWN_TRIVIAL = {"multiKrumSelectImpl_deterministic"}
 
 # --------------------------------------------------------------------------- #
 # small text helpers
@@ -460,7 +461,7 @@ def main() -> int:
             # class (b): conclusion is X = X (allowlisted anchors suppressed)
             if kind in ("theorem", "lemma"):
                 detail = _check_trivial_eq(kind, name, signature)
-                if detail and name not in KNOWN_TRIVIAL and (rel, line_no, "trivial-eq") not in seen:
+                if detail and (rel, line_no, "trivial-eq") not in seen:
                     seen.add((rel, line_no, "trivial-eq"))
                     findings.append(f"{rel}:{line_no}: trivial-eq: {detail}")
 

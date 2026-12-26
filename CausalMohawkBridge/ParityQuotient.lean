@@ -270,4 +270,89 @@ theorem q_parity_odd_counterexample :
       ¬ (OnParity (⟨0, 0⟩ : Event) ↔ OnParity (⟨0, 3⟩ : Event)) := by
   simp [q, OnParity, u]
 
+/-- A multiple of `sp` that lies strictly inside `(-sp/4, sp/4)` (equivalently
+    satisfies `4B < sp` and `|z| ≤ B`) must be zero. -/
+private theorem eq_zero_of_dvd_sp (B sp : Int) (hsp : 0 < sp) (h : 4 * B < sp)
+    {z : Int} (hz : sp ∣ z) (hlo : -B ≤ z) (hhi : z ≤ B) : z = 0 := by
+  obtain ⟨k, hk⟩ := hz
+  have hkn : -B ≤ sp * k ∧ sp * k ≤ B := by omega
+  have hk0 : k = 0 := by
+    rcases Int.lt_trichotomy k 0 with hkneg | rfl | hkpos
+    · exfalso
+      have hkneg' : k ≤ -1 := by omega
+      have hle : sp * k ≤ -sp := by
+        calc sp * k ≤ sp * (-1) := Int.mul_le_mul_of_nonneg_left hkneg' (by omega)
+          _ = -sp := by simp
+      have h4 : 4 * (sp * k) ≤ 4 * (-sp) := Int.mul_le_mul_of_nonneg_left hle (by omega)
+      have hgt : -sp < 4 * (sp * k) := by
+        have : 4 * (sp * k) ≥ 4 * (-B) := Int.mul_le_mul_of_nonneg_left hkn.1 (by omega)
+        have : 4 * (-B) > -sp := by omega
+        omega
+      omega
+    · rfl
+    · exfalso
+      have hkpos' : 1 ≤ k := by omega
+      have hge : sp ≤ sp * k := by
+        calc sp = sp * 1 := by simp
+          _ ≤ sp * k := Int.mul_le_mul_of_nonneg_left hkpos' (by omega)
+      have h4 : 4 * (sp * k) ≤ 4 * B := Int.mul_le_mul_of_nonneg_left hkn.2 (by omega)
+      have hlt : 4 * (sp * k) < sp := by omega
+      have h4sp : 4 * sp ≤ 4 * (sp * k) := Int.mul_le_mul_of_nonneg_left hge (by omega)
+      omega
+  rw [hk, hk0]
+  simp
+
+/-- Time component of an event inside the window: `sp * e.t = 0`. -/
+theorem window_time_fibre (B sp : Int) (hsp : 0 < sp) (h : 4 * B < sp)
+    (e : Event) (hw : Window B sp e) : sp * e.t = 0 :=
+  eq_zero_of_dvd_sp B sp hsp h (⟨e.t, rfl⟩) hw.1 hw.2.1
+
+/-- Spatial component of an event inside the window: `sp * e.j = 0`. -/
+theorem window_single_fibre (B sp : Int) (hsp : 0 < sp) (h : 4 * B < sp)
+    (e : Event) (hw : Window B sp e) : sp * e.j = 0 :=
+  eq_zero_of_dvd_sp B sp hsp h (⟨e.j, rfl⟩) hw.2.2.1 hw.2.2.2
+
+/-- Under `4B < sp` the window is a single point: `e = 0`. -/
+theorem window_eq_zero (B sp : Int) (hsp : 0 < sp) (h : 4 * B < sp)
+    (e : Event) (hw : Window B sp e) : e = ⟨0, 0⟩ := by
+  have ht : sp * e.t = 0 := window_time_fibre B sp hsp h e hw
+  have hj : sp * e.j = 0 := window_single_fibre B sp hsp h e hw
+  have ht0 : e.t = 0 := by
+    rcases Int.mul_eq_zero.mp ht with hz | hz
+    · exact absurd hz (Int.ne_of_gt hsp)
+    · exact hz
+  have hj0 : e.j = 0 := by
+    rcases Int.mul_eq_zero.mp hj with hz | hz
+    · exact absurd hz (Int.ne_of_gt hsp)
+    · exact hz
+  cases e with
+  | mk t j =>
+    simp at ht0 hj0
+    simp [ht0, hj0]
+
+/-- **Negative control for the window hypothesis.** Drop `Window B sp e₂` and
+    keep every other hypothesis: with `n = 100`, `sp = 1`, `B = 3`, the events
+    `(0,0)` and `(0,100)` are quotient-equivalent (so `QReach` holds trivially)
+    and satisfy the no-winding inequality `4·3 < 100`, but `e₂` lies outside the
+    window (`|100| > 3`) and no lifted causal path joins them. -/
+theorem window_hypothesis_load_bearing :
+    ∃ (n : Nat) (B sp : Int) (e₁ e₂ : Event),
+      0 < sp ∧ 4 * B < n * sp ∧ 2 ≤ n ∧ Window B sp e₁ ∧
+        QReach n (q n e₁) (q n e₂) ∧ ¬ Window B sp e₂ ∧ ¬ Reach e₁ e₂ := by
+  refine ⟨100, 3, 1, ⟨0, 0⟩, ⟨0, 100⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · omega
+  · omega
+  · omega
+  · unfold Window; simp
+  · have h : q 100 (⟨0, 100⟩ : Event) = q 100 (⟨0, 0⟩ : Event) := by
+      simp [q]
+    rw [h]; exact QReach.refl _
+  · unfold Window; simp
+  · intro hr
+    have hnull : NullReachable (⟨0, 0⟩ : Event) (⟨0, 100⟩ : Event) :=
+      (reach_iff_null _ _).mp hr
+    obtain ⟨a, b, ht, hj⟩ := hnull
+    simp only at ht hj
+    omega
+
 end CausalMohawkBridge.ParityQuotient
