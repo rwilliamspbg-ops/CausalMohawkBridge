@@ -188,3 +188,108 @@ def inv (x : Q) : Q :=
   Quot.lift (fun xp : PosDen => Quot.mk rel (invRep xp))
     (fun _ _ h => Quot.sound (invRep_rel h))
     x
+
+/-- Cross-multiplication order is preserved in the second argument. -/
+theorem le_congr_right (xp yp yp' : PosDen) (h : rel yp yp') :
+    ((xp.num : Int) * (yp.den : Int) ≤ (yp.num : Int) * (xp.den : Int))
+      ↔ ((xp.num : Int) * (yp'.den : Int) ≤ (yp'.num : Int) * (xp.den : Int)) := by
+  simp [rel] at h
+  have hpos : (0 : Int) < (yp.den : Int) := by exact_mod_cast yp.hden
+  have hpos' : (0 : Int) < (yp'.den : Int) := by exact_mod_cast yp'.hden
+  -- h-step: swap yp.num*yp'.den -> yp'.num*yp.den on the right factor
+  have hstep : (yp.num : Int) * (xp.den : Int) * (yp'.den : Int)
+      = (yp'.num : Int) * (xp.den : Int) * (yp.den : Int) := by
+    calc (yp.num : Int) * (xp.den : Int) * (yp'.den : Int)
+        = yp.num * (xp.den * yp'.den) := by rw [Int.mul_assoc]
+      _ = yp.num * (yp'.den * xp.den) := by rw [Int.mul_comm (xp.den : Int) (yp'.den : Int)]
+      _ = (yp.num * yp'.den) * xp.den := by rw [Int.mul_assoc]
+      _ = (yp'.num * yp.den) * xp.den := by rw [h]
+      _ = yp'.num * (yp.den * xp.den) := by rw [Int.mul_assoc]
+      _ = yp'.num * (xp.den * yp.den) := by rw [Int.mul_comm (yp.den : Int) (xp.den : Int)]
+      _ = (yp'.num * xp.den) * yp.den := by rw [Int.mul_assoc]
+  have hstep' : (yp'.num : Int) * (xp.den : Int) * (yp.den : Int)
+      = (yp.num : Int) * (xp.den : Int) * (yp'.den : Int) := hstep.symm
+  constructor
+  · intro hle
+    have h1 : (xp.num : Int) * (yp.den : Int) * (yp'.den : Int)
+        ≤ (yp.num : Int) * (xp.den : Int) * (yp'.den : Int) :=
+      Int.mul_le_mul_of_nonneg_right hle (Int.ofNat_nonneg yp'.den)
+    have h2 : (xp.num : Int) * (yp'.den : Int) * (yp.den : Int)
+        ≤ (yp'.num : Int) * (xp.den : Int) * (yp.den : Int) := by
+      calc (xp.num : Int) * (yp'.den : Int) * (yp.den : Int)
+          = (xp.num : Int) * (yp.den : Int) * (yp'.den : Int) := by
+            simp only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+        _ ≤ (yp.num : Int) * (xp.den : Int) * (yp'.den : Int) := h1
+        _ = (yp'.num : Int) * (xp.den : Int) * (yp.den : Int) := hstep
+    exact Int.le_of_mul_le_mul_right h2 hpos
+  · intro hle
+    have h1 : (xp.num : Int) * (yp'.den : Int) * (yp.den : Int)
+        ≤ (yp'.num : Int) * (xp.den : Int) * (yp.den : Int) :=
+      Int.mul_le_mul_of_nonneg_right hle (Int.ofNat_nonneg yp.den)
+    have h2 : (xp.num : Int) * (yp.den : Int) * (yp'.den : Int)
+        ≤ (yp.num : Int) * (xp.den : Int) * (yp'.den : Int) := by
+      calc (xp.num : Int) * (yp.den : Int) * (yp'.den : Int)
+          = (xp.num : Int) * (yp'.den : Int) * (yp.den : Int) := by
+            simp only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+        _ ≤ (yp'.num : Int) * (xp.den : Int) * (yp.den : Int) := h1
+        _ = (yp.num : Int) * (xp.den : Int) * (yp'.den : Int) := hstep'
+    exact Int.le_of_mul_le_mul_right h2 hpos'
+
+/-- Cross-multiplication order is preserved in the first argument. -/
+theorem le_congr_left (xp xp' yp : PosDen) (h : rel xp xp') :
+    ((xp.num : Int) * (yp.den : Int) ≤ (yp.num : Int) * (xp.den : Int))
+      ↔ ((xp'.num : Int) * (yp.den : Int) ≤ (yp.num : Int) * (xp'.den : Int)) := by
+  simp [rel] at h
+  have hpos : (0 : Int) < (xp.den : Int) := by exact_mod_cast xp.hden
+  have hpos' : (0 : Int) < (xp'.den : Int) := by exact_mod_cast xp'.hden
+  have hstep : (xp'.num : Int) * (yp.den : Int) * (xp.den : Int)
+      = (xp.num : Int) * (yp.den : Int) * (xp'.den : Int) := by
+    calc (xp'.num : Int) * (yp.den : Int) * (xp.den : Int)
+        = (xp'.num : Int) * (xp.den : Int) * (yp.den : Int) := by
+          simp only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+      _ = (xp.num : Int) * (xp'.den : Int) * (yp.den : Int) := by rw [← h]
+      _ = (xp.num : Int) * (yp.den : Int) * (xp'.den : Int) := by
+        simp only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+  have hstep' : (xp.num : Int) * (yp.den : Int) * (xp'.den : Int)
+      = (xp'.num : Int) * (yp.den : Int) * (xp.den : Int) := hstep.symm
+  constructor
+  · intro hle
+    have h1 : (xp.num : Int) * (yp.den : Int) * (xp'.den : Int)
+        ≤ (yp.num : Int) * (xp.den : Int) * (xp'.den : Int) :=
+      Int.mul_le_mul_of_nonneg_right hle (Int.ofNat_nonneg xp'.den)
+    have h2 : (xp'.num : Int) * (yp.den : Int) * (xp.den : Int)
+        ≤ (yp.num : Int) * (xp'.den : Int) * (xp.den : Int) := by
+      calc (xp'.num : Int) * (yp.den : Int) * (xp.den : Int)
+          = (xp.num : Int) * (yp.den : Int) * (xp'.den : Int) := hstep
+        _ ≤ (yp.num : Int) * (xp.den : Int) * (xp'.den : Int) := h1
+        _ = (yp.num : Int) * (xp'.den : Int) * (xp.den : Int) := by
+          simp only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+    exact Int.le_of_mul_le_mul_right h2 hpos
+  · intro hle
+    have h1 : (xp'.num : Int) * (yp.den : Int) * (xp.den : Int)
+        ≤ (yp.num : Int) * (xp'.den : Int) * (xp.den : Int) :=
+      Int.mul_le_mul_of_nonneg_right hle (Int.ofNat_nonneg xp.den)
+    have h2 : (xp.num : Int) * (yp.den : Int) * (xp'.den : Int)
+        ≤ (yp.num : Int) * (xp.den : Int) * (xp'.den : Int) := by
+      calc (xp.num : Int) * (yp.den : Int) * (xp'.den : Int)
+          = (xp'.num : Int) * (yp.den : Int) * (xp.den : Int) := hstep'
+        _ ≤ (yp.num : Int) * (xp'.den : Int) * (xp.den : Int) := h1
+        _ = (yp.num : Int) * (xp.den : Int) * (xp'.den : Int) := by
+          simp only [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+    exact Int.le_of_mul_le_mul_right h2 hpos'
+
+/-- Order with the first representative fixed, lifting over the second. -/
+def leAux (xp : PosDen) (y : Q) : Prop :=
+  Quot.lift (fun yp : PosDen => (xp.num : Int) * (yp.den : Int) ≤ (yp.num : Int) * (xp.den : Int))
+    (fun yp yp' h => propext (le_congr_right xp yp yp' h))
+    y
+
+/-- Order on ℚ (cross-multiplication; denominators are positive). -/
+def le (x y : Q) : Prop :=
+  Quot.lift (fun xp : PosDen => leAux xp y)
+    (fun xp xp' h => by
+      show leAux xp y = leAux xp' y
+      exact Quot.ind (β := fun q => leAux xp q = leAux xp' q)
+        (fun yp => by simp [leAux]; exact le_congr_left xp xp' yp h) y)
+    x
+
