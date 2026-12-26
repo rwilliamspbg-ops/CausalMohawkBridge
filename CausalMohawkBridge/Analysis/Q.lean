@@ -77,6 +77,65 @@ theorem negRep_rel {xp xp' : PosDen} (h : rel xp xp') : rel (negRep xp) (negRep 
   simp [negRep, rel] at h ⊢
   rw [h]
 
+/-- Representative inverse: `inv (n/d) = d/n` with sign kept on the numerator. -/
+def invRep (x : PosDen) : PosDen :=
+  if h : x.num = 0 then ⟨0, 1, by decide⟩
+  else ⟨if x.num > 0 then x.den else -x.den, x.num.natAbs, by
+    have hnz : x.num.natAbs ≠ 0 := by
+      intro Hz
+      exact h ((Int.natAbs_eq_zero).mp Hz)
+    exact Nat.pos_of_ne_zero hnz⟩
+
+/-- `invRep` respects `rel`. -/
+theorem natAbs_neg_of_neg {a : Int} (h : a < 0) : a.natAbs = -a := by
+  have h0 : 0 ≤ -a := by omega
+  rw [← Int.natAbs_neg, Int.natAbs_of_nonneg h0]
+
+theorem invRep_rel {xp xp' : PosDen} (h : rel xp xp') : rel (invRep xp) (invRep xp') := by
+  simp [rel] at h
+  have hzero : xp.num = 0 ↔ xp'.num = 0 := by
+    constructor
+    · intro hzp
+      have h'' : (xp'.num : Int) * (xp.den : Int) = 0 := by simpa [hzp] using h.symm
+      exact (Int.mul_eq_zero.mp h'').resolve_right (by exact_mod_cast (Nat.ne_of_gt xp.hden))
+    · intro hzp'
+      have h'' : (xp.num : Int) * (xp'.den : Int) = 0 := by simpa [hzp'] using h
+      exact (Int.mul_eq_zero.mp h'').resolve_right (by exact_mod_cast (Nat.ne_of_gt xp'.hden))
+  by_cases hzp : xp.num = 0
+  · have hzp' : xp'.num = 0 := hzero.mp hzp
+    simp [invRep, hzp, hzp', rel]
+  · have hzp' : xp'.num ≠ 0 := by intro hz; exact hzp (hzero.mpr hz)
+    have hpos_iff : 0 < (xp.num : Int) ↔ 0 < (xp'.num : Int) := by
+      constructor
+      · intro hp
+        have hp' : 0 < (xp'.num : Int) * (xp.den : Int) := by rw [← h]; exact Int.mul_pos hp (by exact_mod_cast xp'.hden)
+        have hle : (0 : Int) ≤ xp'.num := Int.le_of_mul_le_mul_right (by simpa using Int.le_of_lt hp') (by exact_mod_cast xp.hden)
+        rcases Int.lt_or_gt_of_ne hzp' with hlt | hgt
+        · exfalso; exact hzp' (Int.le_antisymm hle (Int.le_of_lt hlt)).symm
+        · exact hgt
+      · intro hp
+        have hp' : 0 < (xp.num : Int) * (xp'.den : Int) := by rw [h]; exact Int.mul_pos hp (by exact_mod_cast xp.hden)
+        have hle : (0 : Int) ≤ xp.num := Int.le_of_mul_le_mul_right (by simpa using Int.le_of_lt hp') (by exact_mod_cast xp'.hden)
+        rcases Int.lt_or_gt_of_ne hzp with hlt | hgt
+        · exfalso; exact hzp (Int.le_antisymm hle (Int.le_of_lt hlt)).symm
+        · exact hgt
+    rcases Int.lt_or_gt_of_ne hzp with hneg | hpos
+    · have hneg' : xp'.num < 0 := by
+        have hnot : ¬ 0 < (xp'.num : Int) := by
+          intro hgt
+          have : 0 < (xp.num : Int) := hpos_iff.mpr hgt
+          exact hzp (Int.le_antisymm (Int.le_of_lt hneg) (Int.le_of_lt this))
+        rcases Int.lt_or_gt_of_ne hzp' with hlt | hgt2
+        · exact hlt
+        · exact False.elim (hnot hgt2)
+      have hnz1 : ¬ 0 < (xp.num : Int) := fun h0 => hzp (Int.le_antisymm (Int.le_of_lt hneg) (Int.le_of_lt h0))
+      have hnz2 : ¬ 0 < (xp'.num : Int) := fun h0 => hzp' (Int.le_antisymm (Int.le_of_lt hneg') (Int.le_of_lt h0))
+      simp [invRep, hzp, hzp', hneg, hneg', natAbs_neg_of_neg, rel, if_neg hnz1, if_neg hnz2]
+      simp [Int.mul_comm, Int.mul_left_comm, Int.mul_assoc, h.symm]
+    · have hpos' : 0 < xp'.num := hpos_iff.mp hpos
+      simp [invRep, hzp, hzp', hpos, hpos', Int.natAbs_of_nonneg (Int.le_of_lt hpos), Int.natAbs_of_nonneg (Int.le_of_lt hpos'), rel]
+      simp [Int.mul_comm, Int.mul_left_comm, Int.mul_assoc, h]
+
 /-- The rationals, as a quotient of positive-denominator pairs. -/
 def Q := Quot rel
 
@@ -124,6 +183,8 @@ def neg (x : Q) : Q :=
     (fun _ _ h => Quot.sound (negRep_rel h))
     x
 
-end Q
-
-end CausalMohawkBridge.Analysis
+/-- Inversion on ℚ. -/
+def inv (x : Q) : Q :=
+  Quot.lift (fun xp : PosDen => Quot.mk rel (invRep xp))
+    (fun _ _ h => Quot.sound (invRep_rel h))
+    x
