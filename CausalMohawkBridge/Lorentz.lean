@@ -465,4 +465,139 @@ theorem arbitrarilyFine_iff (w : List ScaledLorentz) :
       rw [hc, hd]
       exact ⟨Int.dvd_zero M, Int.dvd_zero M⟩)
 
+/-! ## The translation gcd -/
+
+/-- GCD of the translation components `C`, `D` of a single map. -/
+def componentGcd (L : ScaledLorentz) : Nat := Nat.gcd L.C.natAbs L.D.natAbs
+
+/-- GCD of every translation component in the word (`0` for the empty word). -/
+def translationGcd (w : List ScaledLorentz) : Nat :=
+  w.foldr (fun L acc => Nat.gcd (componentGcd L) acc) 0
+
+/-- The translation gcd divides each map's component gcd. -/
+theorem translationGcd_divide (w : List ScaledLorentz) (L : ScaledLorentz)
+    (h : L ∈ w) : translationGcd w ∣ componentGcd L := by
+  induction w with
+  | nil => cases h
+  | cons a w ih =>
+      simp only [translationGcd, List.mem_cons] at h
+      rcases h with rfl | h
+      · exact Nat.gcd_dvd_left _ _
+      · exact Nat.dvd_trans (Nat.gcd_dvd_right _ _) (ih h)
+
+/-- Any common divisor of the component gcds divides the translation gcd. -/
+theorem dvd_translationGcd (w : List ScaledLorentz) (d : Nat)
+    (h : ∀ L ∈ w, d ∣ componentGcd L) : d ∣ translationGcd w := by
+  induction w with
+  | nil => simpa [translationGcd] using (Nat.dvd_zero d)
+  | cons a w ih =>
+      simp only [translationGcd]
+      exact Nat.dvd_gcd (h a (by simp)) (ih (fun L hL => h L (by simp [hL])))
+
+/-- **GCD criterion.** `M > 0` is a common refining domain for `w` iff `M`
+    divides the gcd of all translation components `C`, `D`. The linear part
+    (`A`, `B`) is never an obstruction (`hMap_iff_dvd_cd`), so the admissible
+    moduli are exactly the divisors of `translationGcd w`. -/
+theorem commonRefinement_iff_gcd (w : List ScaledLorentz) (M : Int) (hM : 0 < M) :
+    CommonRefinement w M ↔ (M : Int).natAbs ∣ translationGcd w := by
+  rw [commonRefinement_iff w M hM]
+  constructor
+  · intro h
+    exact dvd_translationGcd w (M : Int).natAbs (fun L hL => by
+      obtain ⟨hC, hD⟩ := h L hL
+      exact Nat.dvd_gcd
+        ((Int.natAbs_dvd_natAbs (a := M) (b := L.C)).mpr hC)
+        ((Int.natAbs_dvd_natAbs (a := M) (b := L.D)).mpr hD))
+  · intro h
+    intro L hL
+    have hcomp : (M : Int).natAbs ∣ componentGcd L :=
+      Nat.dvd_trans h (translationGcd_divide w L hL)
+    exact ⟨(Int.natAbs_dvd_natAbs (a := M) (b := L.C)).mp
+             (Nat.dvd_trans hcomp (Nat.gcd_dvd_left _ _)),
+           (Int.natAbs_dvd_natAbs (a := M) (b := L.D)).mp
+             (Nat.dvd_trans hcomp (Nat.gcd_dvd_right _ _))⟩
+
+/-- If `d ∣ n`, `n ≠ 0`, and `n < d`, impossible. -/
+private theorem not_dvd_of_gt {d n : Nat} (hn : n ≠ 0) (h : n < d) : ¬ d ∣ n :=
+  fun hdvd => Nat.not_le_of_gt h (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)
+
+/-- **Arbitrarily fine ↔ zero translation gcd.** Every positive modulus is a
+    common refining domain iff the gcd of all translation components is `0`
+    (equivalently, the word is linear, by `arbitrarilyFine_iff`). -/
+theorem arbitrarilyFine_iff_gcd (w : List ScaledLorentz) :
+    (∀ M : Int, 0 < M → CommonRefinement w M) ↔ translationGcd w = 0 := by
+  constructor
+  · intro h
+    rcases Nat.eq_zero_or_pos (translationGcd w) with hzero | hpos
+    · exact hzero
+    · exfalso
+      let d : Nat := translationGcd w + 1
+      let M : Int := (d : Nat)
+      have hM : 0 < M := by simp [M]
+      have hMd : (M : Int).natAbs = d := by rfl
+      have hgt : translationGcd w < d := by dsimp [d]; omega
+      have hne : translationGcd w ≠ 0 := Nat.ne_of_gt hpos
+      have hnot : ¬ (M : Int).natAbs ∣ translationGcd w := by
+        rw [hMd]
+        exact not_dvd_of_gt hne hgt
+      exact hnot ((commonRefinement_iff_gcd w M hM).mp (h M hM))
+  · intro h M hM
+    rw [commonRefinement_iff_gcd w M hM, h]
+    exact Nat.dvd_zero _
+
+/-! ## Word-level exact action for scaled Lorentz maps -/
+
+/-- Composition of a scaled-Lorentz word, applied to a point. -/
+def scaledWordApply (w : List ScaledLorentz) (p : Int × Int) : Int × Int :=
+  match w with
+  | [] => p
+  | L :: rest => L.apply (scaledWordApply rest p)
+
+/-- `(a*b)^2 = a^2*b^2` (core has no `ring`/`mul_pow`). -/
+private theorem mul_sq (a b : Int) : (a * b)^2 = a^2 * b^2 := by
+  rw [sq, sq, sq]
+  simp [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+
+/-- A word preserves the refined sublattice `H M` when every step does. -/
+theorem scaledWordApply_H {w : List ScaledLorentz} {M : Int}
+    (h : ∀ L ∈ w, ∀ p, H M p → H M (L.apply p)) (p : Int × Int) (hp : H M p) :
+    H M (scaledWordApply w p) := by
+  induction w generalizing p with
+  | nil => simpa [scaledWordApply] using hp
+  | cons L rest ih =>
+      simp only [scaledWordApply]
+      exact h L (by simp) (scaledWordApply rest p)
+        ((ih (fun L' hL' => h L' (by simp [hL']))) p hp)
+
+/-- A scaled-Lorentz word scales the Minkowski form by the square of the
+    denominator product: exact, zero-error action. -/
+theorem scaledWordApply_Q (w : List ScaledLorentz) (p q : Int × Int) :
+    Q (psub (scaledWordApply w p) (scaledWordApply w q))
+      = (denProd w)^2 * Q (psub p q) := by
+  induction w with
+  | nil => simp [scaledWordApply, denProd]
+  | cons L rest ih =>
+      simp only [scaledWordApply]
+      rw [Q_scaled]
+      rw [ih]
+      have hden : denProd (L :: rest) = L.N * denProd rest := by simp [denProd]
+      rw [hden, mul_sq]
+      simp [Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+
+/-- **Finite uniform-approximation clause.** On any finite set `S` of lattice
+    points, the refined word acts exactly (Q scaled by the explicit
+    `(denProd w)^2` factor), i.e. uniform approximation with zero error. -/
+theorem scaledWordApply_uniform_finite (w : List ScaledLorentz)
+    (S : List (Int × Int)) :
+    ∀ p ∈ S, ∀ q ∈ S,
+      Q (psub (scaledWordApply w p) (scaledWordApply w q))
+        = (denProd w)^2 * Q (psub p q) :=
+  fun p _ q _ => scaledWordApply_Q w p q
+
+/-- Under a common refinement `M`, the word stays in `H M`. -/
+theorem commonRefinement_scaledWord_apply (w : List ScaledLorentz) {M : Int}
+    (h : CommonRefinement w M) (p : Int × Int) (hp : H M p) :
+    H M (scaledWordApply w p) :=
+  scaledWordApply_H (fun L hL => (h.2 L hL).1) p hp
+
 end CausalMohawkBridge.Lorentz

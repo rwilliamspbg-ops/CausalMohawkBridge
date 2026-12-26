@@ -4,7 +4,7 @@ import CausalMohawkBridge.KrumVectors
 # Lean-side correspondence tests — mirror of the Go test vectors
 
 `internal/multikrum_lean_correspondence_test.go` in Sovereign-Mohawk-Proto
-pins, for six input vectors, the selection computed by the Lean spec
+pins, for nine input vectors (six uncapped, three capped), the selection computed by the Lean spec
 (`multiKrumSelectImpl` / `multiKrumSelectManyImpl`) and asserts that Go's
 `MultiKrumSelect` returns exactly the same indices and gradients. Lean cannot
 invoke Go, so the Go half of that check lives in Go.
@@ -35,8 +35,8 @@ def check (name : String) (ok : Bool) : IO Unit :=
 
 def main : IO Unit := do
   for v in vectors do
-    check s!"{v.key}/indices" (multiKrumSelectManyImpl v.nodes v.m v.k == v.expected)
-    if v.m = 1 then
+    check s!"{v.key}/indices" (multiKrumSelectManyImpl v.nodes (effSelections v) (effNeighbors v) == v.expected)
+    if effSelections v = 1 then
       check s!"{v.key}/gradient" (multiKrumSelectImpl v.nodes v.k == expectedGradient v)
   -- row-12 safety envelope
   check "safe_n5_f1" (multiKrumSelectSafe n5f1 1 == some [0.1, 0.1])

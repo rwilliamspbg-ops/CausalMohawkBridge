@@ -7,6 +7,7 @@ import CausalMohawkBridge.CausalOrder
 import CausalMohawkBridge.EpochRot
 import CausalMohawkBridge.Correspondence
 import CausalMohawkBridge.KrumVectors
+import CausalMohawkBridge.CorrespondencePins
 import CausalMohawkBridge.SelectionEquivalence
 import CausalMohawkBridge.NullCoordinates
 import CausalMohawkBridge.ParityQuotient
@@ -14,6 +15,7 @@ import CausalMohawkBridge.PreprintBridge
 import CausalMohawkBridge.Lorentz
 import CausalMohawkBridge.Composition
 import CausalMohawkBridge.Chernoff
+import CausalMohawkBridge.Analysis.Q
 
 #print axioms CausalMohawkBridge.CausalOrder.null_iff_uv_order
 #print axioms CausalMohawkBridge.CausalOrder.reach_iff_uv_order
@@ -56,6 +58,14 @@ import CausalMohawkBridge.Chernoff
 
 #print axioms CausalMohawkBridge.Lorentz.commonRefinement_iff
 #print axioms CausalMohawkBridge.Lorentz.arbitrarilyFine_iff
+#print axioms CausalMohawkBridge.Lorentz.commonRefinement_iff_gcd
+#print axioms CausalMohawkBridge.Lorentz.arbitrarilyFine_iff_gcd
+#print axioms CausalMohawkBridge.Lorentz.scaledWordApply_H
+#print axioms CausalMohawkBridge.Lorentz.scaledWordApply_Q
+#print axioms CausalMohawkBridge.Lorentz.scaledWordApply_uniform_finite
+#print axioms CausalMohawkBridge.Lorentz.commonRefinement_scaledWord_apply
 #print axioms CausalMohawkBridge.ParityQuotient.window_hypothesis_load_bearing
 #print axioms CausalMohawkBridge.ParityQuotient.window_eq_zero
 #print axioms CausalMohawkBridge.KrumVectors.vectors
+#print axioms CausalMohawkBridge.ParityQuotient.reach_of_qReach_of_noWinding_one
+#print axioms CausalMohawkBridge.Composition.cleared_iff_cross
