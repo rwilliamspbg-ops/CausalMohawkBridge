@@ -59,3 +59,4 @@ import CausalMohawkBridge.Chernoff
 #print axioms CausalMohawkBridge.ParityQuotient.window_hypothesis_load_bearing
 #print axioms CausalMohawkBridge.ParityQuotient.window_eq_zero
 #print axioms CausalMohawkBridge.KrumVectors.vectors
+#print axioms CausalMohawkBridge.ParityQuotient.reach_of_qReach_of_noWinding_one

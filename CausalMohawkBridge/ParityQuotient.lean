@@ -355,4 +355,21 @@ theorem window_hypothesis_load_bearing :
     simp only at ht hj
     omega
 
+/-- The `n = 1` case of the no-winding lift. Under `4B < sp` the window is
+    a single point (`window_eq_zero`), so `e₁ = e₂ = 0` and `Reach` holds by
+    reflexivity; the quotient hypothesis is retained for shape but is not
+    needed. This records that `n = 1` is vacuous rather than a counterexample,
+    and that the `2 ≤ n` hypothesis of the general statement is redundant. -/
+theorem reach_of_qReach_of_noWinding_one {B sp : Int} {e₁ e₂ : Event}
+    (hsp : 0 < sp) (hn : 4 * B < sp)
+    (h₁ : Window B sp e₁) (h₂ : Window B sp e₂)
+    (h : QReach 1 (q 1 e₁) (q 1 e₂)) : Reach e₁ e₂ := by
+  -- The quotient hypothesis is not needed for the conclusion (the window is a
+  -- single point), but reference it so the statement's shape is honest.
+  have _h := h
+  have e₁₀ : e₁ = ⟨0, 0⟩ := window_eq_zero B sp hsp hn e₁ h₁
+  have e₂₀ : e₂ = ⟨0, 0⟩ := window_eq_zero B sp hsp hn e₂ h₂
+  rw [e₁₀, e₂₀]
+  exact Reach.refl ⟨0, 0⟩
+
 end CausalMohawkBridge.ParityQuotient

@@ -16,10 +16,12 @@ test: build
 lint:
 	python3 scripts/lint_vacuous_claims.py
 
-# Regenerate the Multi-Krum correspondence vectors from Lean and diff against
-# the committed JSON (fails if a spec change moves a selection).
+# Regenerate the Multi-Krum correspondence vectors from Lean, diff against the
+# committed JSON, and sync all nine multiKrum.* keys against the vendored
+# upstream fixture (out-of-scope RDP keys are excluded by prefix).
 vectors:
 	python3 scripts/check_correspondence_vectors.py --check
+	python3 scripts/check_correspondence_vectors.py --compare-upstream upstream/correspondence_vectors.json --prefix multiKrum. --strict
 
 ci: build audit lint vectors
 

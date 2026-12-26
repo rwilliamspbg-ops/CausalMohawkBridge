@@ -40,9 +40,12 @@ results in `README.md` are not over-read.
    agreement is not *proved*. It is guarded in both directions: the Lean side
    is checked by `Correspondence.lean` (`#eval`) and by the drift gate
    (`scripts/check_correspondence_vectors.py --check`, which regenerates
-   `correspondence_vectors.json` and diffs it), and all six shared keys agree
-   with upstream's generated `proofs/correspondence_vectors.json` (9 upstream
-   keys — RDP/Cap — are out of scope). The Go halves live in
+   `correspondence_vectors.json` and diffs it), and all nine `multiKrum.*`
+   keys (six uncapped, three capped with `k = n-2f`, `m` capped at `n-f`)
+   agree with upstream's generated file under a strict, prefix-scoped gate
+   against the vendored fixture `upstream/correspondence_vectors.json`.
+   The only upstream keys not covered here are `composeRDP`/
+   `gaussianStepRDP`, which are out of scope. The Go halves live in
    `Sovereign-Mohawk-Proto`: `internal/multikrum_lean_correspondence_test.go`
    and `internal/chernoff_lean_correspondence_test.go`; they pass, but that is
    a test, not a proof of agreement.

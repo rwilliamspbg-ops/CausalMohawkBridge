@@ -108,6 +108,8 @@ def main() -> int:
                     help="diff shared keys against another generated JSON")
     ap.add_argument("--strict", action="store_true",
                     help="with --compare-upstream, fail on keys present in only one file")
+    ap.add_argument("--prefix", default=None, metavar="PREFIX",
+                    help="with --compare-upstream, compare only keys starting with PREFIX")
     args = ap.parse_args()
 
     try:
@@ -145,10 +147,14 @@ def main() -> int:
         except json.JSONDecodeError as exc:
             print(f"ERROR: {upstream_path} is not valid JSON: {exc}", file=sys.stderr)
             return 1
-        shared = sorted(set(upstream) & set(regenerated))
-        mismatches = [k for k in shared if upstream[k] != regenerated[k]]
-        only_upstream = sorted(set(upstream) - set(regenerated))
-        only_lean = sorted(set(regenerated) - set(upstream))
+        reg_cmp = ({k: v for k, v in regenerated.items() if k.startswith(args.prefix)}
+                   if args.prefix else regenerated)
+        up_cmp = ({k: v for k, v in upstream.items() if k.startswith(args.prefix)}
+                  if args.prefix else upstream)
+        shared = sorted(set(up_cmp) & set(reg_cmp))
+        mismatches = [k for k in shared if up_cmp[k] != reg_cmp[k]]
+        only_upstream = sorted(set(up_cmp) - set(reg_cmp))
+        only_lean = sorted(set(reg_cmp) - set(up_cmp))
         if mismatches:
             print(f"UPSTREAM MISMATCH on {len(mismatches)} shared key(s):")
             for k in mismatches:
