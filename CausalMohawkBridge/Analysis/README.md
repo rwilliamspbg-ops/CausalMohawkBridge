@@ -6,7 +6,7 @@ repository. Core Lean 4.14 has no `Real`, `Rat`, filters, or topology, so the
 fragment must provide `ℚ`, `ℝ` (with completeness), and the metric/topology
 facts the clause needs.
 
-Status: **scoping**. See `ANALYSIS_VENDOR_SCOPE.md` at the repo root for the
+Status: **phase 1a in progress** — the ℚ representation (`PosDen`, cross-multiplication `rel`, quotient `Q`, coercions `ofInt`/`ofNat`, and representative arithmetic `addRep`/`mulRep`/`negRep`) is implemented in `Q.lean` and builds. The Quot-level operations (well-definedness), order, `Field`/`LinearOrderedField` instances, `inv`, ℝ, completeness, topology, and the Theorem 5.2 clause are the next increments. See `ANALYSIS_VENDOR_SCOPE.md` at the repo root for the
 full plan: source-statement pinning (step 0), the fragment contents (ℚ, ℝ,
 completeness, topology), module layout (`Q.lean`, `Real.lean`,
 `Completeness.lean`, `Topology.lean`, `Theorem52.lean`), risks (completeness is

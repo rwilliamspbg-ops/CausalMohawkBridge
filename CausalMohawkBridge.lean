@@ -15,6 +15,7 @@ import CausalMohawkBridge.PreprintBridge
 import CausalMohawkBridge.Lorentz
 import CausalMohawkBridge.Composition
 import CausalMohawkBridge.Chernoff
+import CausalMohawkBridge.Analysis.Q
 
 #print axioms CausalMohawkBridge.CausalOrder.null_iff_uv_order
 #print axioms CausalMohawkBridge.CausalOrder.reach_iff_uv_order
