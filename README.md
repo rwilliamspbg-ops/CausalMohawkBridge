@@ -43,9 +43,26 @@ states the counting result with an explicit length.
 | `Composition.lean` | Abstract local-to-global composition vocabulary, instantiated on the deterministic systems; Chernoff normalisation. |
 | `Chernoff.lean` | Self-contained binomial identity and exponential tail bound in integer form. |
 | `KrumVectors.lean` | The nine pinned correspondence vectors (six uncapped, three capped with `k = n-2f`, `m` capped at `n-f`) shared by the runtime checks and the drift-gate generator. |
+| `Analysis/Q.lean` | Minimal rationals ℚ — quotient of `PosDen` integer pairs by cross-multiplication `rel`, representative arithmetic (`addRep`/`mulRep`/`negRep`), and Quot-level `add`/`mul`/`neg` with well-definedness (phase 1b foundation of the vendored analysis fragment). |
 
 `CausalMohawkBridge.lean` (root) imports all of the above and carries the
 `#print axioms` audit lines.
+
+## Vendored real-analysis fragment (phase 1)
+
+Core Lean 4.14 has no `Real`, `Rat`, filters, or topology, so the Theorem 5.2
+analytic "uniform approximation on compact sets" clause needs a minimal
+vendored fragment. `CausalMohawkBridge/Analysis/Q.lean` implements the ℚ
+foundation — `PosDen`, cross-multiplication `rel`, representative arithmetic
+(`addRep`/`mulRep`/`negRep`), and Quot-level `add`/`mul`/`neg` with
+well-definedness — and builds. The plan (ℚ → ℝ → completeness → topology →
+Theorem 5.2) is in [`ANALYSIS_VENDOR_SCOPE.md`](ANALYSIS_VENDOR_SCOPE.md) and
+[`CausalMohawkBridge/Analysis/README.md`](CausalMohawkBridge/Analysis/README.md).
+Phase 1b operations are in; `inv` (with sign handling), order /
+`Field`/`LinearOrderedField`, ℝ, completeness, topology, and the Theorem 5.2
+clause are next. Constraint: no Mathlib, no external dependencies, no
+`sorry`/global axiom; the root `#print axioms` stays within
+`[propext, Quot.sound]` / `Classical.choice`.
 
 ## Build and verify
 
@@ -54,7 +71,7 @@ lake build
 ```
 
 Building the root elaborates every module and emits the `#print axioms` output
-for the audited theorems listed in `CausalMohawkBridge.lean`. To run the audit
+for the 51 audited theorems listed in `CausalMohawkBridge.lean`. To run the audit
 on the root alone:
 
 ```sh
